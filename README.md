@@ -1,5 +1,8 @@
 # AI Software Company
 
+🔗 **Demo em produção**: https://ai-software-company-peach.vercel.app
+📦 **Repositório**: https://github.com/junior10soares/ai-software-company
+
 Uma empresa de software inteira, operada por IA — em vez de conversar com um chatbot, o usuário descreve o sistema que quer ("Quero criar um sistema para gestão de clínicas") e vê uma equipe virtual de agentes especialistas trabalhar, em tempo real, até entregar requisitos, arquitetura, modelo de dados, UX, custos e riscos do projeto.
 
 ![Demo: Product Manager Agent respondendo a um pedido de sistema de gestão de clínicas](docs/demo.gif)
@@ -73,7 +76,7 @@ O **orquestrador** decide a ordem de execução, repassa o contexto acumulado en
 Cada fase segue o ciclo: planejar → implementar → testar localmente → deploy de preview na Vercel → validar → só então avançar para a próxima.
 
 - [x] **Fase 0 — Planejamento**: este README e o `CLAUDE.md`
-- [x] **Fase 1 — Scaffold base**: projeto Next.js criado, layout estático do escritório virtual (placeholders dos agentes), primeiro deploy na Vercel (`https://ai-software-company-peach.vercel.app`)
+- [x] **Fase 1 — Scaffold base**: projeto Next.js criado, layout estático do escritório virtual (placeholders dos agentes), primeiro deploy na Vercel
 - [x] **Fase 2 — Primeiro agente end-to-end**: integração com a Groq API (modelo `llama-3.3-70b-versatile`), Product Manager Agent respondendo via `/api/agents/product-manager`, formulário da home funcional, sem orquestração ainda
 - [x] **Fase 3 — Orquestrador e pipeline sequencial**: todos os agentes encadeados (PM → Architect → Database → UX/UI → Business → QA) via `/api/orchestrate`, cada agente usa o contexto acumulado dos anteriores, respostas exibidas em sequência na UI
 - [ ] **Fase 4 — Tempo real via SSE**: progresso de cada agente transmitido e exibido ao vivo na UI
@@ -100,8 +103,9 @@ npm run dev
 ## Fluxo de deploy
 
 1. Cada fase é implementada e testada localmente primeiro (`npm run lint`, `npx tsc --noEmit`, `npm run build`, validação manual com `npm run dev`/`npm run start`).
-2. Só depois disso um deploy é feito na Vercel via CLI (`vercel`) para validar em ambiente real.
-3. **Nota**: o projeto ainda não está conectado a um repositório Git, então não existe o fluxo padrão de preview por branch — o comando `vercel` publica direto em produção (`https://ai-software-company-peach.vercel.app`). Por ora isso é aceitável (projeto em fase inicial, sem dados sensíveis); conectar a um repositório Git para reativar deploys de preview por branch é uma melhoria a considerar antes de fases mais avançadas.
+2. Um deploy de **preview** é feito na Vercel via CLI (`vercel`) para validar em ambiente real. Previews da Vercel exigem login (Deployment Protection) — a validação de preview é feita via `vercel inspect` ou build log, não por acesso público direto.
+3. Só após validar o build, promove-se para produção (`vercel --prod`), publicado em https://ai-software-company-peach.vercel.app.
+4. O repositório está no GitHub (https://github.com/junior10soares/ai-software-company) como projeto independente — push manual por enquanto, sem deploy automático por branch configurado ainda.
 
 ## O que isso demonstra
 

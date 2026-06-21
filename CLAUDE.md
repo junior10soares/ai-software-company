@@ -4,7 +4,9 @@ Instruções para trabalhar neste projeto com Claude Code. Veja `README.md` para
 
 ## Estágio atual
 
-**Fase 3 concluída**: orquestrador sequencial (`src/lib/orchestrator.ts`) encadeia os 6 agentes (Product Manager → Architect → Database → UX/UI → Business → QA) via `/api/orchestrate`. Cada agente recebe o pedido original + o que os anteriores já produziram (`buildPrompt`), e a resposta de todos é exibida em sequência na UI. Testado de ponta a ponta (curl + Playwright): pipeline completo leva ~13s (6 chamadas sequenciais à Groq). A rota antiga `/api/agents/product-manager` (Fase 2, agente isolado) foi removida — substituída pelo orquestrador. Deploy ainda é o da Fase 1 (scaffold estático) em `https://ai-software-company-peach.vercel.app` — Fases 2 e 3 ainda não foram deployadas. Próximo passo: Fase 4 (status em tempo real por agente via SSE — hoje todos os 6 cards mudam de status juntos, porque o resultado só chega no fim do pipeline).
+**Fase 3 concluída e deployada**: orquestrador sequencial (`src/lib/orchestrator.ts`) encadeia os 6 agentes (Product Manager → Architect → Database → UX/UI → Business → QA) via `/api/orchestrate`. Cada agente recebe o pedido original + o que os anteriores já produziram (`buildPrompt`), e a resposta de todos é exibida em sequência na UI. Testado de ponta a ponta (curl + Playwright, local e produção): pipeline completo leva ~13-14s (6 chamadas sequenciais à Groq). A rota antiga `/api/agents/product-manager` (Fase 2, agente isolado) foi removida — substituída pelo orquestrador.
+
+Repositório: https://github.com/junior10soares/ai-software-company (independente do monorepo `~/Projetos`, tem seu próprio `.git`). Produção: https://ai-software-company-peach.vercel.app (env var `GROQ_API_KEY` já configurada na Vercel). Próximo passo: Fase 4 (status em tempo real por agente via SSE — hoje todos os 6 cards mudam de status juntos, porque o resultado só chega no fim do pipeline).
 
 Nota sobre o provedor de LLM: o plano original previa Google Gemini, mas a chave testada retornou quota 0 mesmo no free tier (provável restrição de conta Workspace). Trocamos para **Groq** (`groq-sdk`, API compatível com formato OpenAI), que funcionou de primeira. Todo o código é desacoplado do provedor via `src/lib/llm.ts` (`generateAgentReply`), então trocar de novo no futuro é uma mudança isolada nesse arquivo.
 
@@ -14,8 +16,10 @@ Ver também `AGENTS.md` na raiz — gerado pelo `create-next-app`, contém aviso
 
 - **Nunca pule fases** do roadmap descrito no `README.md`. Cada fase só avança depois de testada localmente.
 - Ao final de cada fase, rodar nesta ordem antes de qualquer deploy: `npm run lint`, `npx tsc --noEmit`, `npm run build`, e validação manual via `npm run dev` ou `npm run start`.
-- **O projeto ainda não está conectado a um repositório Git.** Isso significa que `vercel` (sem flags) publica direto em produção — não existe preview por branch. Antes de deployar, sempre confirmar com o usuário se é o momento certo (ele já indicou que quer testar localmente primeiro, sempre).
+- O projeto tem seu próprio repositório Git (`origin` = GitHub), independente do monorepo `~/Projetos`. Sempre confirmar com o usuário antes de `git push` ou de promover um deploy pra produção (`vercel --prod`) — ele já indicou que quer testar localmente primeiro, sempre.
+- Deploys de **preview** na Vercel exigem login (Deployment Protection) — não dá pra validar via `curl` externo. Validar pelo build log/`vercel inspect`, e só promover pra produção depois.
 - Manter o checklist de fases do `README.md` atualizado (marcar `[x]`) conforme cada fase é concluída.
+- **Nunca usar `pkill -f "next dev"` ou similar sem filtrar pelo PID exato** — esse comando já matou por engano o dev server de outro projeto do usuário (CopaMundo) rodando em paralelo. Sempre `pgrep -af "next dev"` primeiro e matar só o PID certo.
 
 ## Stack e convenções
 
